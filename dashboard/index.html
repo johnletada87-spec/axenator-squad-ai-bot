@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="description" content="FLIX WEB PROJECT live Minecraft and Discord management dashboard">
+  <title>FLIX WEB PROJECT</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <section id="login-view" class="login-wrap" hidden>
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">F</div><p class="eyebrow">CONTROL CENTER</p><h1>Welcome back.</h1><p class="muted">Sign in to manage your server services.</p>
+      <label for="password">Dashboard password</label><input id="password" name="password" type="password" autocomplete="current-password" required minlength="12">
+      <button class="button primary full" type="submit">Sign in <span>→</span></button><p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+  <div id="app" class="shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark">F</span><span>FLIX<span class="brand-sub">WEB PROJECT</span></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#overview" data-page="overview" class="nav-link active"><span>◈</span> Overview</a>
+        <a href="#minecraft" data-page="minecraft" class="nav-link"><span>▣</span> Minecraft bot</a>
+        <a href="#discord" data-page="discord" class="nav-link"><span>◉</span> Discord bot</a>
+        <a href="#players" data-page="players" class="nav-link"><span>♙</span> Players</a>
+        <a href="#assistant" data-page="assistant" class="nav-link"><span>✳</span> AI assistant</a>
+        <a href="#settings" data-page="settings" class="nav-link"><span>⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="live-dot"></span><span>Live monitoring</span><span id="connection-label" class="tiny">Connecting…</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button id="menu-toggle" class="icon-button menu-button" aria-label="Toggle navigation">☰</button><div><p class="eyebrow">SERVER MANAGEMENT</p><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="top-status"><i id="live-indicator" class="status-dot"></i><span id="live-text">Connecting</span></span><button id="logout" class="button quiet">Sign out</button></div></header>
+      <section id="toast" class="toast" role="status" hidden></section>
+      <div class="page" data-view="overview">
+        <div class="welcome-row"><div><h2>Your server at a glance.</h2><p class="muted">Live service health and recent activity.</p></div><span id="last-updated" class="tiny">Waiting for first update</span></div>
+        <div class="card-grid four">
+          <article class="card metric-card"><div class="card-head"><span>MINECRAFT BOT</span><span class="metric-icon blue">▣</span></div><strong id="overview-mc" class="metric-value">Offline</strong><span id="overview-mc-meta" class="muted">Not connected</span></article>
+          <article class="card metric-card"><div class="card-head"><span>DISCORD BOT</span><span class="metric-icon violet">◉</span></div><strong id="overview-discord" class="metric-value">Offline</strong><span id="overview-discord-meta" class="muted">Not configured</span></article>
+          <article class="card metric-card"><div class="card-head"><span>PLAYERS</span><span class="metric-icon green">♙</span></div><strong id="overview-players" class="metric-value">—</strong><span class="muted">Visible to Minecraft bot</span></article>
+          <article class="card metric-card"><div class="card-head"><span>PROCESS UPTIME</span><span class="metric-icon amber">◷</span></div><strong id="overview-uptime" class="metric-value">—</strong><span class="muted">Since this service started</span></article>
+        </div>
+        <div class="content-grid"><article class="card"><div class="section-heading"><div><p class="eyebrow">ACTIVITY FEED</p><h3>Recent events</h3></div><span class="tiny">Live</span></div><div id="activity-list" class="activity-list"></div></article><article class="card health-card"><p class="eyebrow">RUNTIME</p><h3>Resource monitor</h3><div class="resource-line"><span>Memory (RSS)</span><strong id="memory-rss">—</strong></div><div class="resource-line"><span>Heap used</span><strong id="memory-heap">—</strong></div><div class="divider"></div><p class="muted small">Hosting providers may sleep or restart free services. Uptime is not guaranteed.</p></article></div>
+      </div>
+      <div class="page" data-view="minecraft" hidden>
+        <div class="page-intro"><div><h2>Minecraft bot</h2><p class="muted">An idle-only Mineflayer connection with automatic reconnect.</p></div><span id="mc-badge" class="badge offline">OFFLINE</span></div>
+        <div class="content-grid"><article class="card"><div class="section-heading"><div><p class="eyebrow">CONNECTION</p><h3>Server settings</h3></div></div><form id="mc-settings" class="form-grid"><label>Server host<input id="mc-host" maxlength="253" required></label><label>Port<input id="mc-port" type="number" min="1" max="65535" required></label><label>Bot username<input id="mc-username" maxlength="16" required></label><label>Reconnect delay (ms)<input id="mc-reconnect" type="number" min="3000" max="300000" step="1000" required></label><button class="button secondary" type="submit">Save settings</button></form><div class="button-row"><button id="mc-start" class="button primary">Start bot</button><button id="mc-stop" class="button danger">Stop bot</button></div><p id="mc-detail" class="muted small">The bot is offline.</p></article><article class="card"><div class="section-heading"><div><p class="eyebrow">DIAGNOSTICS</p><h3>Bot logs</h3></div></div><div id="mc-logs" class="log-list"></div></article></div>
+      </div>
+      <div class="page" data-view="discord" hidden>
+        <div class="page-intro"><div><h2>Discord management</h2><p class="muted">Slash commands, admin announcements, and optional chat relay.</p></div><span id="discord-badge" class="badge offline">NOT CONFIGURED</span></div>
+        <div class="content-grid"><article class="card"><p class="eyebrow">BOT CONNECTION</p><h3>Discord service</h3><p id="discord-detail" class="muted">Set bot credentials on the server to enable Discord.</p><div class="button-row"><button id="discord-start" class="button primary">Connect bot</button><button id="discord-stop" class="button danger">Disconnect</button></div><div class="divider"></div><p class="eyebrow">AVAILABLE COMMANDS</p><div class="command-list"><code>/server-status</code><code>/players</code><code>/bot-status</code><code>/uptime</code><code>/help</code><code>/announce</code><code>/minecraft-chat</code></div></article><article class="card"><p class="eyebrow">ANNOUNCEMENT</p><h3>Send to Discord</h3><p class="muted small">Requires a configured channel and connected bot. Mentions are suppressed.</p><form id="announce-form"><textarea id="announce-message" maxlength="1500" rows="4" placeholder="Write an announcement…" required></textarea><button class="button secondary" type="submit">Send announcement</button></form><div class="divider"></div><p class="muted small">Configure token and channel IDs as server environment variables. Tokens are never sent to this page.</p></article></div>
+      </div>
+      <div class="page" data-view="players" hidden><div class="page-intro"><div><h2>Online players</h2><p class="muted">Players currently visible to the connected Minecraft bot.</p></div><span id="player-count" class="badge offline">0 PLAYERS</span></div><article class="card"><div id="players-list" class="players-list"><div class="empty-state">Connect the Minecraft bot to see online players.</div></div></article></div>
+      <div class="page" data-view="assistant" hidden><div class="page-intro"><div><h2>AI assistant</h2><p class="muted">Help with configuration, errors, commands, and announcements.</p></div><span id="ai-badge" class="badge offline">OPTIONAL</span></div><article class="card chat-card"><div id="chat-messages" class="chat-messages"><div class="chat-bubble assistant">Hi! I can help explain Paper and Discord setup, interpret errors, or draft announcements. I can only provide advice—I never execute commands. Don't share passwords or tokens.</div></div><form id="chat-form" class="chat-form"><input id="chat-input" maxlength="2000" placeholder="Ask about your server…" required><button class="button primary" type="submit">Send ↗</button></form><p class="muted small">AI requires an optional server-side API key. Core dashboard and bots work without it.</p></article></div>
+      <div class="page" data-view="settings" hidden><div class="page-intro"><div><h2>Settings & security</h2><p class="muted">Configuration is held server-side; secrets are never displayed here.</p></div></div><div class="content-grid"><article class="card"><p class="eyebrow">INTEGRATIONS</p><h3>Configuration status</h3><div class="resource-line"><span>Discord credentials</span><strong id="settings-discord">—</strong></div><div class="resource-line"><span>AI API</span><strong id="settings-ai">—</strong></div><div class="resource-line"><span>Minecraft authentication</span><strong id="settings-auth">—</strong></div><p class="muted small">Change secrets through your host's environment variable settings, not the browser.</p></article><article class="card"><p class="eyebrow">SECURITY</p><h3>Safe by design</h3><ul class="security-list"><li>Authenticated dashboard API and signed HTTP-only session cookie.</li><li>No remote shell or unrestricted console access.</li><li>AI only returns suggestions; it cannot run server commands.</li><li>Audit and service logs are bounded and kept in memory.</li></ul></article></div></div>
+    </main>
+    <nav class="mobile-nav" aria-label="Mobile navigation"><a href="#overview" data-page="overview" class="active">◈<small>Home</small></a><a href="#minecraft" data-page="minecraft">▣<small>Minecraft</small></a><a href="#discord" data-page="discord">◉<small>Discord</small></a><a href="#players" data-page="players">♙<small>Players</small></a><a href="#assistant" data-page="assistant">✳<small>AI help</small></a></nav>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
