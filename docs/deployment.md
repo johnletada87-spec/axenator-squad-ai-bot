@@ -2,15 +2,15 @@
 
 ## Single service deployment
 
-This first implementation keeps the dashboard and both bot controllers in one Node process. It is intentionally suitable for a small always-on Node service; splitting bot and dashboard processes is a future scale-out step and needs authenticated service-to-service messaging. Do not expose bot ports publicly.
+This version runs dashboard, Express API, WebSocket monitoring, and both bot clients in one Node process. Separating processes requires authenticated service-to-service messaging; do not expose bot ports publicly.
 
 1. Deploy this existing repository to a Node 20+ service host.
-2. Build/install command: `npm install`; start command: `npm start`.
-3. Set all values from `.env.example` in the host's secret/environment settings. Require HTTPS in production.
+2. Install command: `npm install`; start command: `npm start`.
+3. Set values from `.env.example` in the host's secret/environment settings. Require HTTPS in production; never commit `.env`.
 4. Configure the host health check to `GET /health`.
-5. Check service logs and dashboard status before starting either bot.
+5. Set optional Discord channel, role and application identifiers before enabling the Discord bot. Check dashboard status before starting Minecraft.
 
-Free hosting may sleep, restart, have memory limits, or disallow outbound Minecraft traffic. A sleeping host cannot keep either bot online. GitHub Actions is CI, not a 24/7 host. No uptime promise is made.
+Free hosting may sleep, restart, impose memory limits, or block outbound Minecraft traffic. A sleeping host cannot keep either bot online. GitHub Actions and static Pages are not bot hosting; continuous uptime is not guaranteed.
 
 ## Verify locally
 
@@ -21,4 +21,4 @@ npm start
 curl -i http://localhost:3000/health
 ```
 
-`/health` is intentionally public and reveals only a boolean health value and process uptime. All management endpoints and the live WebSocket require the authenticated dashboard session.
+Tests exercise Minecraft lifecycle with a fake Mineflayer transport, plus the real Express auth/API and authenticated WebSocket using a locally spawned backend. They do not prove external Minecraft or Discord credentials/network access; those require your configured server and bot account. `/health` is public and reveals only process health and uptime. All management endpoints and live WebSockets require a signed session.

@@ -1,6 +1,6 @@
 {
   "name": "flix-web-project",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "FLIX WEB PROJECT: secure Minecraft and Discord bot management with a live web dashboard.",
   "type": "module",

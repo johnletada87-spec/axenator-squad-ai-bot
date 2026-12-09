@@ -1,61 +1,44 @@
 # FLIX WEB PROJECT
 
-A small, self-hostable management app for a Minecraft Java AFK bot, Discord bot, optional AI helper, and responsive live dashboard. The dashboard talks to real bot processes in this Node.js service; it does not display pretend connection states.
+A self-hostable management app for a Minecraft Java idle bot, Discord bot, optional AI helper, and responsive live dashboard. The dashboard reflects real service controller state; it does not claim an external connection until Mineflayer spawns or Discord emits `ready`.
 
-## Current stage
+## Setup
 
-The initial working foundation includes password-protected dashboard APIs, signed HTTP-only sessions, live WebSocket updates, a Mineflayer connection controller with retry and idle-only behavior, Discord slash commands and optional chat relay, and optional AI help. Integrations stay offline until configured. The dashboard reports their actual states.
-
-## Requirements and local setup
-
-- Node.js 20 or newer and npm.
-- A reachable Minecraft **Java Edition** server. Offline authentication is the default; only use it on a server configured to accept offline-mode clients. Do not use this AFK bot to evade a server's rules.
-- A Discord application/bot only if you want Discord features. Enable the **Message Content Intent** in the Discord developer portal to use relay. Give the bot only the permissions it needs (view/send messages, use application commands).
+Requires Node.js 20+ and npm. Minecraft bot needs an accessible Java server. Discord and AI are optional.
 
 ```sh
- git clone https://github.com/johnletada87-spec/axenator-squad-ai-bot.git
- cd axenator-squad-ai-bot
- cp .env.example .env
- # Edit .env: set DASHBOARD_PASSWORD and a random SESSION_SECRET of at least 32 characters.
- npm install
- npm test
- npm start
+git clone https://github.com/johnletada87-spec/axenator-squad-ai-bot.git
+cd axenator-squad-ai-bot
+cp .env.example .env
+# Set a unique DASHBOARD_PASSWORD (12+ chars) and SESSION_SECRET (32+ random chars).
+npm install
+npm test
+npm run check
+npm start
 ```
 
-Open `http://localhost:3000`, sign in with `DASHBOARD_PASSWORD`. To generate a session secret, use `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep `.env` private. The health endpoint is `GET /health`; it exposes only process health, not credentials. The app binds to `0.0.0.0` by default for container platforms.
+Sign in at `http://localhost:3000`. Generate a secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. `/health` is public for host probes; management API and WebSocket need an authenticated session.
 
-## Minecraft bot
+## Minecraft
 
-Set `MC_HOST`, `MC_PORT`, and `MC_USERNAME`; optionally set `MC_VERSION` and `MC_RECONNECT_MS`. Press **Start bot** in the dashboard. The bot makes no movement or gameplay actions and reconnects after disconnects while desired to be running. Stop disables retries. The bot uses the configured Minecraft authentication mode; `offline` does not work on online-mode servers. Microsoft authentication/account setup is not automated here. Never place account passwords or access tokens in the dashboard.
+Set `MC_HOST`, `MC_PORT`, `MC_USERNAME`, optional `MC_VERSION`, and `MC_RECONNECT_MS`; use dashboard Start. Connection becomes **online only after spawn**, reports players visible to Mineflayer, and retries unexpected disconnects. Stop cancels retries. It does not move or perform gameplay actions. Default auth is `offline`; only use with a server configured to accept offline clients. Microsoft account authentication is not configured automatically. Follow server rules and do not use automation to evade restrictions.
 
-## Discord bot
+## Discord
 
-Create a bot in the Discord Developer Portal, then set `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`. Set `DISCORD_GUILD_ID` for quick guild-scoped command registration (recommended during development); otherwise commands are registered globally and can take time to appear. Add the bot to your server with `bot` and `applications.commands` scopes. Optional settings: announcement channel and admin role IDs. Commands include `/server-status`, `/players`, `/bot-status`, `/uptime`, `/help`, `/announce`, and `/minecraft-chat`. Announcement and chat management are restricted to administrators or the configured admin role. Discord-to-Minecraft relay only accepts messages in the configured announcement/relay channel and forwards plain text; bot commands and other bots are ignored. Do not enable Message Content Intent unless relay is needed.
+Set `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`; optionally `DISCORD_GUILD_ID` for quick guild command registration. Add the bot with `bot` and `applications.commands` scopes. Add `DISCORD_ANNOUNCEMENT_CHANNEL_ID` to enable startup/shutdown messages and two-way Minecraft chat relay. Enable Message Content Intent only if relay is wanted. Set `DISCORD_ADMIN_ROLE_ID` optionally; management commands require Discord Administrator permission or that role. Commands: `/server-status`, `/players`, `/bot-status`, `/uptime`, `/help`, `/announce`, `/minecraft-chat`. Never share tokens; server environment variables are not returned to the dashboard.
 
-## AI assistant
+## AI
 
-AI is optional. Without `AI_API_KEY`, the assistant explains that it is unavailable and the rest of the app continues to work. To enable it, configure an OpenAI-compatible chat-completions API key, base URL and model. The assistant is instructed not to execute commands; its output is advice only. Treat external AI services as third parties and do not send secrets or private server data in prompts.
+Optional OpenAI-compatible chat-completions endpoint: set `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`. Without a key, the assistant reports that AI is unavailable while other features continue. AI provides text only and has no command execution path. Do not send secrets to external providers.
 
-## Deployment and free-tier limits
+## Security and operations
 
-Run this Node.js process on a host that supports long-running services and outbound TCP to your Minecraft server. Free tiers may sleep, restart, impose CPU/RAM/network limits, or block outbound game ports; continuous uptime is not guaranteed. GitHub Actions and GitHub Pages are not bot hosting. Configure the host's start command as `npm start`, supply environment variables through its secret manager, and point health checks to `/health`. Use HTTPS in production; the session cookie is marked Secure when `NODE_ENV=production`. Set a persistent volume only if future features require persistent data: current state/logs are in memory and disappear at restart. Graceful shutdown stops accepting work, closes WebSockets, and asks both bots to stop.
+Use HTTPS for remote deployments, a unique password and random session secret. Login has an in-memory per-IP attempt limit; sessions are signed, HTTP-only and same-site; state-changing APIs and WebSocket upgrades validate origin. The app adds baseline browser security headers, bounds request/log sizes, redacts configured secrets from logs, checks host/port/username/reconnect inputs, and keeps audit events. There is no shell or unrestricted console API. Current logs/state are memory-only and reset on process restart.
 
-## Security notes
+## Hosting
 
-- Dashboard operations require a configured password and signed session cookie. No tokens or server secrets are returned by APIs or rendered in the browser.
-- Use HTTPS for remote access, a unique strong password, a random session secret, and least-privilege Discord permissions.
-- Do not expose this dashboard directly to the public internet without HTTPS and platform-level protection/rate limiting. No remote shell or unrestricted console endpoint exists.
-- Bot logs are bounded and held in memory. Admin actions are recorded in the audit log.
+Deploy as a long-running Node 20+ service with `npm install`, `npm start`, environment secrets and `GET /health` health checks. Free hosts may sleep, restart, restrict memory, or block outbound Minecraft TCP. They cannot promise 24/7 bot availability. GitHub Actions/Pages are not continuous bot hosting. Current dashboard and bot processes run together; split-process support is not implemented.
 
-## Project layout
+## Tests
 
-- `dashboard/` responsive static dashboard and assistant interface
-- `backend/` Express API, authentication, health and WebSocket monitoring
-- `minecraft-bot/` Mineflayer lifecycle controller
-- `discord-bot/` discord.js commands, permissions and relay
-- `shared/` validation and safe runtime configuration
-- `docs/` deployment notes
-
-## Testing
-
-`npm test` runs dependency-free unit tests for input validation and configuration masking. `npm run check` checks JavaScript syntax. A live Minecraft or Discord connection test requires credentials and reachable servers; no successful connection is claimed until the respective library emits `online`/`ready`.
+`npm test` includes validation, fake Mineflayer lifecycle/reconnect, and a local integration test that spawns Express and exercises auth, protected state, invalid settings, and authenticated WebSocket. It cannot verify your live Minecraft server, Discord token/command registration, or external AI service without credentials and network access. Run `npm run check` for syntax checks.
